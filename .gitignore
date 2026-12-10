@@ -1,0 +1,27 @@
+# Data and results (never commit sequencing data or references)
+input/files/*
+!input/files/.gitkeep
+input/Sample_info_iCLIP.txt
+# leading / = only the folders at the top of the repository
+/reference/
+/tmp/
+/output/
+.gwf/
+.gwfconf.json
+test/data/
+test/workers.log
+*.fq.gz
+*.fastq.gz
+!test/data_small/**/*.fq.gz
+*.bam
+*.bai
+*.bw
+
+# Python / OS / logs
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+Log.out
+*.log

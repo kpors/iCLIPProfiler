@@ -1,0 +1,14 @@
+	Sample data sheet for iCLIP data						
+	Date	20/10/2023					
+	Person(s) responsible 	Your Name					
+	Organism	Human					
+	Cell type ID	HeLa					
+	Treatment type	UV					
+	Maximum read length (bp)	150					
+							
+	File name*	Sample name**	Genotype	UMI+Barcode+UMI	Adapter	Treatment	Used for peak calling (mark with Y)
+1	ctrl_rep1_R1.fq.gz	WT_UV_1	HeLa_WT	NNNNNTGGTCANNNN	AGATCGGAAGAGCGGTTCAG	Yes	Y
+2	ctrl_rep2_R1.fq.gzz	WT_UV_2	HeLa_WT	NNNNNTACAAGNNNN	AGATCGGAAGAGCGGTTCAG	Yes	Y
+3	noUV_R1.fq.gz	WT_noUV_1	HeLa_WT	NNNNNGGACGGNNNN	AGATCGGAAGAGCGGTTCAG	No	N
+	*File name: name of the raw FASTQ file in input/files						
+	**Sample name: name used after demultiplexing; the condition is the sample name without the trailing _<replicate number>						

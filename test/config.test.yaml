@@ -1,0 +1,27 @@
+# Configuration for the small test run (see test/README.md)
+#   bash test/run_test.sh                                  (local)
+#   ICLIP_CONFIG=test/config.test.yaml gwf run             (cluster)
+# Paths are relative to this folder (test/). The input data are in the repository
+# (data_small/); everything the run makes goes to data/ (ignored by git).
+account: ""
+sample_sheet: Sample_info_test.txt
+fastq_dir: data_small/reads
+reference_dir: data/reference
+genome_fasta: data_small/reference/chr21_slice.fa.gz
+annotation_gtf: data_small/reference/chr21_slice.gtf.gz
+refflat: data_small/reference/chr21_slice.refFlat.txt.gz
+tmp_dir: data/tmp
+output_dir: data/output
+
+star_threads: 4
+# 10 Mb genome: log2(1e7)/2 - 1 = 10.6
+star_index_extra: "--genomeSAindexNbases 10"
+pureclip_threads: 4
+
+# Small jobs: a laptop or a short cluster queue is enough
+resources:
+  star_index:  {memory: 4g, walltime: "00:30:00"}
+  star_align:  {memory: 4g, walltime: "00:30:00"}
+  filter_reads: {memory: 2g, walltime: "00:30:00"}
+  dedup:       {memory: 2g, walltime: "00:30:00"}
+  pureclip:    {memory: 4g, walltime: "01:00:00"}

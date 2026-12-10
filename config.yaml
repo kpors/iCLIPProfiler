@@ -1,0 +1,94 @@
+# ---------------------------------------------------------------------------
+# Configuration for iCLIPProfiler (gwf workflow)
+#
+# Relative paths are relative to the folder that holds THIS config file.
+# Absolute paths (e.g. /faststorage/project/x/reference/...) work everywhere.
+# Keys you leave out get the default value that is listed here.
+# ---------------------------------------------------------------------------
+
+# Your Slurm account (on GenomeDK: your project name). Leave empty to run locally
+# or on a cluster without accounts.
+account: ""
+
+# Sample sheet (tab-separated, see input/Sample_info_iCLIP.example.txt) and raw FASTQ folder
+sample_sheet: input/Sample_info_iCLIP.txt
+fastq_dir: input/files
+
+# --- Reference files ---------------------------------------------------------
+# A plain file name ending in .gz is looked for in <reference_dir>/downloads/ and
+# unpacked into <reference_dir>/. A path (absolute, or containing a /) is used as
+# it is: unpacked if it ends in .gz, used directly if not (e.g. a shared reference).
+reference_dir: reference
+genome_fasta: GRCh38.p13.genome.fa.gz
+annotation_gtf: gencode.v42.chr_patch_hapl_scaff.annotation.gtf.gz
+refflat: refFlat.txt.gz
+# Existing STAR index to reuse (leave empty to build one in <reference_dir>/star_index).
+# It must be built from the same genome and GTF, and with
+# sjdbOverhang = maximum read length - UMI+barcode length - 1.
+star_index: ""
+
+# Output folders
+tmp_dir: tmp
+output_dir: output
+
+# --- Read processing (Busch et al. 2020, section 3) ---------------------------
+# Minimum Phred score required at every position of the UMI+barcode region
+min_barcode_quality: 10
+# Phred offset of the FASTQ files (33 for all current Illumina data)
+phred_offset: 33
+# Flexbar: reads shorter than this after trimming are discarded (paper: 15)
+min_read_length: 18
+# Flexbar: adapter error rate and minimum overlap (paper: 0.1 and 1)
+adapter_error_rate: 0.1
+adapter_min_overlap: 1
+# Extra Flexbar options. The default adds 3' quality trimming, which is not part
+# of the paper's settings; remove it to follow the paper exactly. --version-check OFF
+# stops Flexbar's online update check, which hangs on nodes without internet.
+flexbar_extra: "-q TAIL -qf i1.8 -qt 30 --version-check OFF"
+
+# --- Mapping -------------------------------------------------------------------
+# Threads for STAR (index and alignment)
+star_threads: 8
+# Extra options for building the STAR index. For a small test genome add e.g.
+# "--genomeSAindexNbases 11" (STAR manual: min(14, log2(genome length)/2 - 1)).
+star_index_extra: ""
+
+# --- Deduplication -----------------------------------------------------------
+# UMI-tools method: 'unique' (paper's recommendation) or 'directional'
+umi_method: unique
+
+# --- Peak calling (Busch et al. 2020, section 5.1) ---------------------------
+# Conda environment that has PureCLIP installed (see envs/pureclip.yml)
+pureclip_env: iclipprofiler_pureclip
+# Extra PureCLIP options, e.g. "-ld" (used in the paper) or "-iv 'chr1;chr2;'"
+pureclip_extra: ""
+pureclip_threads: 24
+
+# --- QC plots ------------------------------------------------------------------
+# Conda environment with DESeq2 and pheatmap (see envs/deseq2.yml)
+deseq2_env: iclipprofiler_deseq2
+
+# --- Cluster resources ---------------------------------------------------------
+# Memory and walltime per step. Change them to fit your cluster; leave a step out
+# to keep its default. Cores come from star_threads / pureclip_threads above.
+# Human genome: the STAR index needs about 32 GB and PureCLIP can need > 100 GB.
+resources:
+  unzip_reference:  {memory: 1g,   walltime: "02:00:00"}
+  star_index:       {memory: 64g,  walltime: "08:00:00"}
+  rrna_intervals:   {memory: 4g,   walltime: "01:00:00"}
+  fastqc:           {memory: 4g,   walltime: "08:00:00"}
+  filter_reads:     {memory: 16g,  walltime: "08:00:00"}
+  barcode_qc:       {memory: 4g,   walltime: "04:00:00"}
+  demultiplex:      {memory: 8g,   walltime: "08:00:00"}
+  clean_ids:        {memory: 2g,   walltime: "04:00:00"}
+  star_align:       {memory: 64g,  walltime: "04:00:00"}
+  bam_index:        {memory: 2g,   walltime: "02:00:00"}
+  dedup:            {memory: 16g,  walltime: "08:00:00"}
+  bigwig:           {memory: 8g,   walltime: "02:00:00"}
+  rnaseq_metrics:   {memory: 8g,   walltime: "04:00:00"}
+  gene_counts:      {memory: 8g,   walltime: "04:00:00"}
+  merge_counts:     {memory: 4g,   walltime: "01:00:00"}
+  pca_heatmap:      {memory: 8g,   walltime: "01:00:00"}
+  multiqc:          {memory: 4g,   walltime: "01:00:00"}
+  pureclip:         {memory: 128g, walltime: "24:00:00"}
+  pipeline_info:    {memory: 1g,   walltime: "00:30:00"}

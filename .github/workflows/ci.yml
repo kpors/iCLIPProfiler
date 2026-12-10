@@ -1,0 +1,55 @@
+# Automatic checks on GitHub (see README, "Development").
+#  - every push / pull request: lint, sample sheet unit tests, workflow builds
+#  - weekly and on demand ("Run workflow" button): the full test run on test/data_small
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 1'   # Mondays 04:00 UTC
+
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install Python packages
+        run: pip install pyyaml pytest ruff gwf
+      - name: Lint Python
+        run: ruff check .
+      - name: Sample sheet unit tests
+        run: python -m pytest -q tests
+      - name: Workflow builds on the example sheet
+        run: |
+          mkdir -p input/files
+          for f in ctrl_rep1_R1 ctrl_rep2_R1 noUV_R1; do touch input/files/$f.fq.gz; done
+          cp input/Sample_info_iCLIP.example.txt input/Sample_info_iCLIP.txt
+          python -c "import runpy; wf = runpy.run_path('workflow.py')['gwf']; print(len(wf.targets), 'targets')"
+          python samplesheet.py input/Sample_info_iCLIP.txt input/files
+
+  full-test:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+      - name: Create the PureCLIP and DESeq2 environments
+        run: |
+          micromamba create -y -f envs/pureclip.yml
+          micromamba create -y -f envs/deseq2.yml
+          # the workflow activates these with 'conda activate'
+          micromamba install -y -n iclipprofiler -c conda-forge conda
+      - name: Run the test
+        run: |
+          export CONDA_ENVS_PATH="$MAMBA_ROOT_PREFIX/envs"
+          bash test/run_test.sh

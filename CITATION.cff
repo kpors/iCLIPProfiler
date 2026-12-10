@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this pipeline, please cite it and the method paper it implements."
+title: "iCLIPProfiler: an iCLIP pipeline from sequencing reads to RBP crosslink sites"
+repository-code: "https://github.com/kpors/iCLIPProfiler"
+authors:
+  - family-names: "Pors Jakobsen"
+    given-names: "Kristoffer"
+    affiliation: "Aarhus University"
+license: MIT
+version: 1.1.0
+date-released: 2026-12-10
+references:
+  - type: article
+    title: "iCLIP data analysis: A complete pipeline from sequencing reads to RBP binding sites"
+    authors:
+      - family-names: Busch
+        given-names: Anke
+      - family-names: Brüggemann
+        given-names: Mirko
+      - family-names: Ebersberger
+        given-names: Stefanie
+      - family-names: Zarnack
+        given-names: Kathi
+    journal: Methods
+    volume: 178
+    start: 49
+    end: 62
+    year: 2020
+    doi: 10.1016/j.ymeth.2019.11.008

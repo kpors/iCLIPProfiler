@@ -1,0 +1,8 @@
+# PureCLIP peak calling (separate environment because of dependency conflicts)
+#   mamba env create -f envs/pureclip.yml
+name: iclipprofiler_pureclip
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - pureclip=1.3.1

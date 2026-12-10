@@ -1,0 +1,11 @@
+	Sample data sheet for iCLIP data (TEST: 1M-read subsamples, chr21 only)						
+	Date	09/12/2026					
+	Person(s) responsible 	Test data					
+	Organism	Human					
+	Cell type ID	HeLa					
+	Treatment type	UV					
+	Maximum read length (bp)	150					
+							
+	File name*	Sample name**	Genotype	UMI+Barcode+UMI	Adapter	Treatment	Used for peak calling (mark with Y)
+1	UV_1_R1.fq.gz	UV_1	HeLa_FLAG-RBP	NNNNNTGGTCANNNN	AGATCGGAAGAGCGGTTCAG	Yes	Y
+2	noUV_1_R1.fq.gz	noUV_1	HeLa_FLAG-RBP	NNNNNGGACGGNNNN	AGATCGGAAGAGCGGTTCAG	No	N

@@ -77,7 +77,7 @@ resources:
   star_index:       {memory: 64g,  walltime: "08:00:00"}
   rrna_intervals:   {memory: 4g,   walltime: "01:00:00"}
   fastqc:           {memory: 4g,   walltime: "08:00:00"}
-  filter_reads:     {memory: 16g,  walltime: "08:00:00"}
+  filter_reads:     {memory: 64g,  walltime: "12:00:00"}   # seqtk keeps all read IDs in memory
   barcode_qc:       {memory: 4g,   walltime: "04:00:00"}
   demultiplex:      {memory: 8g,   walltime: "08:00:00"}
   clean_ids:        {memory: 2g,   walltime: "04:00:00"}

@@ -15,7 +15,8 @@ from the points marked **(behaviour)**.
 - Optional `Condition` column in the sample sheet.
 - `new_run.py`: sets up a run folder with its own config and a small `workflow.py`. gwf then keeps each
   run's state and logs in the run folder, so several runs from one copy of the pipeline do not mix.
-  Jobs run in the config file's folder.
+  Jobs run in the config file's folder. The run's config points to the pipeline folder's `reference/`, so the reference
+  is downloaded and indexed once for all runs.
 - `resources:` in `config.yaml`: memory and walltime per step, no code edits needed for another cluster.
 - `star_index:` setting to reuse an existing STAR index, and full paths for the reference files.
 - `output/pipeline_info/`: pipeline version, the config and sample sheet used, and software versions.
@@ -46,6 +47,9 @@ from the points marked **(behaviour)**.
 - The sample sheet parser silently stopped at a row with a mistyped file extension, read any unknown
   `Treatment` value as "control", and did not check for empty names, barcodes or adapters or for names that
   give the same job name. All of these now stop with a message that names the line.
+- The read quality filter ran out of memory on full-size FASTQ files (seqtk keeps every read ID in
+  memory): it now asks for 64 GB and 12 h, and writes its outputs under a temporary name first, so a
+  killed job leaves no half-written file behind.
 - Unpacking a reference file failed when its folder did not exist yet (e.g. with full reference paths).
 - Flexbar's online update check is off by default (`--version-check OFF` in `flexbar_extra`): it hung
   demultiplexing jobs on cluster nodes without internet access.

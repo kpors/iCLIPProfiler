@@ -146,7 +146,8 @@ value; a misspelled setting gives a warning.
 **One folder per run.** `python new_run.py <run folder>` makes a run folder with its own `config.yaml`,
 a `files/` folder for the FASTQs and a small `workflow.py` that loads the pipeline. Run gwf from that
 folder: all results, and gwf's own state and logs, stay in it, so several data sets can be analysed with
-one copy of the pipeline. See [docs/running_on_genomedk.md](docs/running_on_genomedk.md).
+one copy of the pipeline. The reference stays shared in the pipeline folder's `reference/`, so it is
+downloaded and indexed only once. See [docs/running_on_genomedk.md](docs/running_on_genomedk.md).
 
 To use another config file with the repository's own `workflow.py`, set `ICLIP_CONFIG=path/to/config.yaml`.
 

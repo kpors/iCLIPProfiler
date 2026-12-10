@@ -94,6 +94,8 @@ def filter_reads(raw_fastq, ids_file, filtered_fastq, region_length, min_quality
 
     fastx_trimmer cuts every read to the barcode region, fastq_quality_filter keeps regions with
     100 % of positions >= min_quality, and seqtk subseq takes the full-length reads with those IDs.
+    seqtk keeps all IDs in memory: about 64 GB for ~100 million reads. Outputs are written under a
+    temporary name first, so a job that is killed leaves no half-written file that gwf would accept.
     """
     inputs = [raw_fastq]
     outputs = [ids_file, filtered_fastq]
@@ -101,10 +103,12 @@ def filter_reads(raw_fastq, ids_file, filtered_fastq, region_length, min_quality
 gzip -dcf {q(raw_fastq)} \\
     | fastx_trimmer -Q {phred_offset} -l {region_length} \\
     | fastq_quality_filter -Q {phred_offset} -q {min_quality} -p 100 \\
-    | python {SCRIPTS}/filtered_list.py > {q(ids_file)}
-seqtk subseq {q(raw_fastq)} {q(ids_file)} | gzip > {q(filtered_fastq)}
+    | python {SCRIPTS}/filtered_list.py > {q(ids_file + '.tmp')}
+seqtk subseq {q(raw_fastq)} {q(ids_file + '.tmp')} | gzip > {q(filtered_fastq + '.tmp')}
+mv {q(ids_file + '.tmp')} {q(ids_file)}
+mv {q(filtered_fastq + '.tmp')} {q(filtered_fastq)}
 '''
-    return AnonymousTarget(inputs=inputs, outputs=outputs, options=_opts(1, '16g', '08:00:00'), spec=_bash(spec))
+    return AnonymousTarget(inputs=inputs, outputs=outputs, options=_opts(1, '64g', '12:00:00'), spec=_bash(spec))
 
 
 def barcode_qc(filtered_fastq, out_png, out_tsv, umi1_length, barcode_length, expected_barcodes):

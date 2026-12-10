@@ -102,32 +102,40 @@ my_iclip_run/
 └── files/                      your raw FASTQ files (or links to them)
 ```
 
-Everything the run makes (`reference/`, `tmp/`, `output/`, and gwf's own state and logs in `.gwf/`)
-ends up in this folder. So the pipeline folder stays clean, and several runs never get in each other's
-way. Run every gwf command **from inside the run folder**.
+Everything the run makes (`tmp/`, `output/`, and gwf's own state and logs in `.gwf/`) ends up in this
+folder, so several runs never get in each other's way. Run every gwf command **from inside the run
+folder**. The reference is the exception: see below.
+
+### Reference (once, shared by all runs)
+
+The run's `config.yaml` points `reference_dir` to the pipeline folder's `reference/`, so the genome is
+downloaded once and the STAR index (~1 hour, 64 GB) is built by the first run and reused by every later
+run. Download the files there once:
+
+```bash
+mkdir -p /faststorage/project/<project>/iCLIPProfiler/reference/downloads
+cd /faststorage/project/<project>/iCLIPProfiler/reference/downloads
+wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_42/GRCh38.p13.genome.fa.gz
+wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_42/gencode.v42.chr_patch_hapl_scaff.annotation.gtf.gz
+wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/refFlat.txt.gz
+```
+
+Two things to keep in mind with a shared reference:
+* Let the first run finish its `star_index` job before you start a second run; otherwise both build it.
+* The index depends on the read length and barcode layout (`sjdbOverhang` = read length − UMI+barcode
+  length − 1, i.e. 150 − 15 − 1 = **134** for 150 nt reads and `NNNNNxxxxxxNNNN` barcodes). For a data set
+  with another read length, give that run its own reference: set `reference_dir: reference` in its
+  `config.yaml`.
 
 ### Config
 
-Edit `config.yaml`:
+Edit `config.yaml` in the run folder:
 
 ```yaml
 account: <project>
 sample_sheet: Sample_info_iCLIP.txt
 fastq_dir: files
 ```
-
-**Reference.** Either download it into `reference/downloads/` (see the main README, ~1 GB, then STAR
-builds its index in the first job, ~1 hour, 64 GB), or point to reference files you already have:
-
-```yaml
-genome_fasta: /faststorage/project/<project>/reference/GRCh38.p13.genome.fa.gz
-annotation_gtf: /faststorage/project/<project>/reference/gencode.v42.chr_patch_hapl_scaff.annotation.gtf.gz
-refflat: /faststorage/project/<project>/reference/refFlat.txt.gz
-star_index: ""      # or the folder of an existing index built with sjdbOverhang 134
-```
-
-`sjdbOverhang` = read length − UMI+barcode length − 1. For 150 nt reads and `NNNNNxxxxxxNNNN` barcodes this
-is 150 − 15 − 1 = **134**. Only reuse an index that was built with this value and the same genome and GTF.
 
 ### Check, then run
 
@@ -148,13 +156,16 @@ runs. Only conditions with samples marked `Y` in "Used for peak calling" get a P
 | Step | Per job | Typical time |
 |---|---|---|
 | STAR index (once) | 8 cores, 64 GB | ~1 h |
-| quality filter, demultiplexing | 1–4 cores, 8–16 GB | 0.5–3 h per FASTQ |
+| quality filter | 1 core, 64 GB | 1–6 h per FASTQ |
+| demultiplexing | 4 cores, 8 GB | 0.5–3 h per FASTQ |
 | STAR mapping | 8 cores, 64 GB | 0.5–2 h per sample |
 | dedup, bigWigs, metrics, counts | 1 core, 8–16 GB | < 1 h per sample |
 | PureCLIP | 25 cores, 128 GB | 2–24 h per group |
 
 These are rough. If jobs are killed for memory or time (`gwf logs -e <target>` mentions `OUT_OF_MEMORY` or
-`TIMEOUT`), raise that step in `resources:` and `gwf run` again (from the run folder).
+`TIMEOUT`), raise that step in `resources:` and `gwf run` again (from the run folder). If the killed job left
+output files behind, remove them first with `gwf clean <target>`, otherwise gwf may treat the half-written
+files as finished.
 
 ### Afterwards
 

@@ -38,7 +38,7 @@ from the points marked **(behaviour)**.
   now works from anywhere.
 - Settings left out of `config.yaml` get defaults; misspelled settings give a warning; `star_threads` is
   used for both the STAR index and alignment (the defaults differed: 16 and 8).
-- `account:` is empty by default (it was the author's GenomeDK project).
+- `account:` is empty by default (it was the author's own cluster account).
 - Conda environments renamed to `iclipprofiler`, `iclipprofiler_pureclip` and `iclipprofiler_deseq2`, with
   every version pinned. gwf 2.1.1 from the `gwforg` channel.
 - The real sample sheet is no longer tracked by git; copy the example sheet instead.

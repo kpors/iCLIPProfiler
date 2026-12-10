@@ -1,6 +1,6 @@
 # Main conda environment for iCLIPProfiler (gwf workflow).
 #   conda config --set channel_priority strict      (recommended by bioconda)
-#   mamba env create -f environment.yml                         (Linux, e.g. GenomeDK)
+#   mamba env create -f environment.yml                         (Linux, e.g. a Slurm cluster)
 #   CONDA_SUBDIR=osx-64 mamba env create -f environment.yml     (Mac, incl. Apple Silicon via Rosetta)
 # Versions are the ones the pipeline was developed and tested with.
 name: iclipprofiler

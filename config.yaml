@@ -2,11 +2,11 @@
 # Configuration for iCLIPProfiler (gwf workflow)
 #
 # Relative paths are relative to the folder that holds THIS config file.
-# Absolute paths (e.g. /faststorage/project/x/reference/...) work everywhere.
+# Absolute paths (e.g. /data/shared/reference/...) work everywhere.
 # Keys you leave out get the default value that is listed here.
 # ---------------------------------------------------------------------------
 
-# Your Slurm account (on GenomeDK: your project name). Leave empty to run locally
+# Your Slurm account (often your project name). Leave empty to run locally
 # or on a cluster without accounts.
 account: ""
 

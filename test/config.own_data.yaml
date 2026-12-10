@@ -1,0 +1,20 @@
+# Configuration for a test set built from your own data with make_test_data.sh
+#   ICLIP_CONFIG=test/config.own_data.yaml gwf status
+# List your FASTQ files and samples in Sample_info_own_data.txt (copy Sample_info_test.txt).
+account: ""
+sample_sheet: Sample_info_own_data.txt
+fastq_dir: data/input
+reference_dir: data/reference
+genome_fasta: data/reference/downloads/test_genome.fa.gz
+annotation_gtf: data/reference/downloads/test_annotation.gtf.gz
+refflat: data/reference/downloads/test_refFlat.txt.gz
+tmp_dir: data/tmp
+output_dir: data/output
+star_threads: 4
+# chr21 is ~47 Mb: log2(47e6)/2 - 1 = 11.7
+star_index_extra: "--genomeSAindexNbases 11"
+pureclip_threads: 4
+resources:
+  star_index: {memory: 8g}
+  star_align: {memory: 8g}
+  pureclip:   {memory: 8g}

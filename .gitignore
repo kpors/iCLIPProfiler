@@ -1,0 +1,25 @@
+# Data and results (never commit sequencing data or references)
+input/files/*
+!input/files/.gitkeep
+input/Sample_info_iCLIP.txt
+reference/
+tmp/
+output/
+.gwf/
+test/data/
+test/workers.log
+*.fq.gz
+*.fastq.gz
+!test/data_small/**/*.fq.gz
+*.bam
+*.bai
+*.bw
+
+# Python / OS / logs
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+Log.out
+*.log
